@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TimeGuard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg-deep: #0a0a0c;
+      --bg-card: #111114;
+      --bg-input: #18181c;
+      --bg-hover: #1e1e24;
+      --border: rgba(255,255,255,0.06);
+      --border-active: rgba(200,185,165,0.3);
+      --text-primary: rgba(230, 220, 205, 0.92);
+      --text-secondary: rgba(180, 170, 155, 0.55);
+      --text-muted: rgba(140, 130, 115, 0.35);
+      --accent: rgba(200, 185, 165, 0.85);
+      --accent-dim: rgba(200, 185, 165, 0.2);
+      --accent-glow: rgba(200, 185, 165, 0.08);
+      --danger: rgba(220, 120, 100, 0.8);
+      --success: rgba(120, 200, 150, 0.8);
+      --radius: 4px;
+    }
+
+    * {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 340px;
+      min-height: 480px;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 20px; right: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-active), transparent);
+      opacity: 0.4;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border-active);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .logo-icon svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .logo-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .toggle {
+      width: 32px; height: 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .toggle.on {
+      background: var(--accent-dim);
+      border-color: var(--border-active);
+    }
+
+    .toggle.on::after {
+      transform: translateX(14px);
+      background: var(--accent);
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      margin: 14px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .status-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--text-primary);
+      letter-spacing: -1px;
+    }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 44px; height: 44px;
+    }
+
+    .progress-ring-wrap svg {
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.04);
+      stroke-width: 3;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s ease;
+    }
+
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--text-secondary);
+    }
+
+    /* ── Break indicator ── */
+    .break-active {
+      margin: 0 20px 14px;
+      background: rgba(10, 10, 12, 0.8);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { border-color: rgba(200,185,165,0.3); }
+      50% { border-color: rgba(200,185,165,0.6); }
+    }
+
+    .break-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .btn-end-break {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-end-break:hover {
+      border-color: var(--border-active);
+      color: var(--accent);
+    }
+
+    /* ── Section ── */
+    .section {
+      padding: 0 20px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Mode selector ── */
+    .mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--border-active);
+      color: var(--text-secondary);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--border-active);
+      color: var(--accent);
+    }
+
+    /* ── Site list ── */
+    .site-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .site-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .site-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .site-input:focus {
+      border-color: var(--border-active);
+    }
+
+    .btn-add {
+      width: 34px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius);
+      color: var(--accent);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-add:hover {
+      background: rgba(200,185,165,0.3);
+    }
+
+    .site-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 90px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .site-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .site-chip-remove {
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      transition: color 0.2s;
+    }
+
+    .site-chip-remove:hover {
+      color: var(--danger);
+    }
+
+    /* ── Time controls ── */
+    .time-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .time-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .time-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .time-input-wrap:focus-within {
+      border-color: var(--border-active);
+    }
+
+    .time-input {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 8px 10px;
+      color: var(--text-primary);
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      font-weight: 300;
+      outline: none;
+      width: 100%;
+      text-align: center;
+    }
+
+    .time-unit {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-right: 10px;
+    }
+
+    .time-stepper {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+    }
+
+    .step-btn {
+      width: 22px; height: 18px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+
+    .step-btn:hover {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+
+    .step-btn:first-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Action buttons ── */
+    .actions {
+      padding: 0 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius);
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-save:hover {
+      background: rgba(200,185,165,0.25);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 9px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-active);
+      color: var(--text-secondary);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Hidden ── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15 15"/>
+      </svg>
+    </div>
+    <span class="logo-text">TimeGuard</span>
+  </div>
+  <div class="toggle-wrap">
+    <span class="toggle-label">Aktif</span>
+    <div class="toggle on" id="masterToggle"></div>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <div class="status-left">
+    <span class="status-label">Sesi hari ini</span>
+    <span class="status-time" id="statusTime">00:00</span>
+  </div>
+  <div class="progress-ring-wrap">
+    <svg width="44" height="44" viewBox="0 0 44 44">
+      <circle class="ring-bg" cx="22" cy="22" r="18"/>
+      <circle class="ring-fg" id="progressRing" cx="22" cy="22" r="18"
+        style="stroke-dasharray: 113.1; stroke-dashoffset: 113.1;"/>
+    </svg>
+    <span class="ring-pct" id="progressPct">0%</span>
+  </div>
+</div>
+
+<!-- Break active indicator -->
+<div class="break-active hidden" id="breakIndicator">
+  <span class="break-label">● Istirahat aktif</span>
+  <button class="btn-end-break" id="endBreakBtn">Selesai</button>
+</div>
+
+<!-- Mode section -->
+<div class="section">
+  <div class="section-title">Mode Pelacakan</div>
+  <div class="mode-row">
+    <button class="mode-btn active" id="modeAll" data-mode="all">Semua Tab</button>
+    <button class="mode-btn" id="modeSpecific" data-mode="specific">Situs Tertentu</button>
+  </div>
+</div>
+
+<!-- Specific sites (shown when mode=specific) -->
+<div class="section hidden" id="sitesSection">
+  <div class="section-title">Daftar Situs</div>
+  <div class="site-input-row">
+    <input type="text" class="site-input" id="siteInput" placeholder="contoh.com"/>
+    <button class="btn-add" id="addSiteBtn">+</button>
+  </div>
+  <div class="site-list" id="siteList"></div>
+</div>
+
+<!-- Time settings -->
+<div class="section">
+  <div class="section-title">Pengaturan Waktu</div>
+  <div class="time-row">
+    <div class="time-field">
+      <span class="field-label">Batas Jelajah</span>
+      <div class="time-input-wrap">
+        <input type="number" class="time-input" id="browseLimit" value="25" min="1" max="240"/>
+        <span class="time-unit">mnt</span>
+        <div class="time-stepper">
+          <button class="step-btn" data-target="browseLimit" data-dir="up">▲</button>
+          <button class="step-btn" data-target="browseLimit" data-dir="down">▼</button>
+        </div>
+      </div>
+    </div>
+    <div class="time-field">
+      <span class="field-label">Durasi Istirahat</span>
+      <div class="time-input-wrap">
+        <input type="number" class="time-input" id="breakDuration" value="5" min="1" max="60"/>
+        <span class="time-unit">mnt</span>
+        <div class="time-stepper">
+          <button class="step-btn" data-target="breakDuration" data-dir="up">▲</button>
+          <button class="step-btn" data-target="breakDuration" data-dir="down">▼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="time-row">
+    <div class="time-field">
+      <span class="field-label">Peringatan Sebelum</span>
+      <div class="time-input-wrap">
+        <input type="number" class="time-input" id="warningAt" value="2" min="1" max="10"/>
+        <span class="time-unit">mnt</span>
+        <div class="time-stepper">
+          <button class="step-btn" data-target="warningAt" data-dir="up">▲</button>
+          <button class="step-btn" data-target="warningAt" data-dir="down">▼</button>
+        </div>
+      </div>
+    </div>
+    <div class="time-field"></div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="actions">
+  <button class="btn-save" id="saveBtn">Simpan Pengaturan</button>
+  <div class="btn-row">
+    <button class="btn-secondary" id="resetBtn">Reset Sesi</button>
+    <button class="btn-secondary" id="forceBreakBtn">Paksa Istirahat</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>
